@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hades Spacebar — Digital Experience System</title>
+  <style>
+    :root{
+      --black:#070707;
+      --black-2:#0e0c09;
+      --panel:#14100b;
+      --panel-2:#1c150d;
+      --gold:#d7a935;
+      --gold-2:#f6db83;
+      --gold-3:#8f6418;
+      --amber:#ff9d1a;
+      --blue:#102146;
+      --blue-2:#07152c;
+      --white:#fff;
+      --muted:rgba(255,255,255,.64);
+      --line:rgba(215,169,53,.24);
+      --danger:#b23228;
+      --radius:24px;
+      --shadow:0 28px 80px rgba(0,0,0,.55);
+      --font-head:Inter,Arial,Helvetica,sans-serif;
+      --font-body:Inter,Arial,Helvetica,sans-serif;
+      --font-serif:Georgia,'Times New Roman',serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      min-height:100vh;
+      font-family:var(--font-body);
+      color:var(--white);
+      background:
+        radial-gradient(circle at 75% 8%, rgba(255,157,26,.18), transparent 34%),
+        radial-gradient(circle at 18% 24%, rgba(215,169,53,.12), transparent 30%),
+        linear-gradient(135deg, #050505 0%, #090602 45%, #061632 100%);
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed;inset:0;z-index:-3;
+      background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size:56px 56px;
+      mask-image:linear-gradient(to bottom, rgba(0,0,0,.75), transparent 80%);
+    }
+    body::after{
+      content:"";
+      position:fixed;inset:-25%;z-index:-2;
+      background:conic-gradient(from 120deg, transparent, rgba(215,169,53,.08), transparent, rgba(16,33,70,.22), transparent);
+      filter:blur(20px);
+      animation:slowSpin 36s linear infinite;
+      pointer-events:none;
+    }
+    @keyframes slowSpin{to{transform:rotate(360deg)}}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    a{text-decoration:none;color:inherit}
+    .app-shell{min-height:100vh;padding:92px 24px 104px}
+    .topbar{
+      position:fixed;z-index:90;top:0;left:0;right:0;height:72px;
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      padding:0 24px;
+      background:rgba(7,7,7,.74);
+      border-bottom:1px solid var(--line);
+      backdrop-filter:blur(18px);
+    }
+    .brand{display:flex;align-items:center;gap:14px;min-width:0}
+    .brand-mark{
+      width:46px;height:46px;border:1px solid rgba(246,219,131,.72);border-radius:50%;
+      display:grid;place-items:center;
+      background:radial-gradient(circle at 35% 20%, rgba(246,219,131,.22), rgba(215,169,53,.12) 34%, #120b03 76%);
+      box-shadow:0 0 28px rgba(215,169,53,.22), inset 0 0 18px rgba(0,0,0,.42);
+      color:#1b1102;font-weight:900;font-size:25px;font-family:var(--font-serif);
+      overflow:hidden;flex:0 0 46px;padding:5px;
+    }
+    .brand-mark img{
+      width:100%;height:100%;max-width:36px;max-height:36px;
+      display:block;object-fit:contain;object-position:center;border-radius:50%;
+      filter:drop-shadow(0 0 8px rgba(215,169,53,.28));
+    }
+    .brand-text{min-width:0}
+    .brand-name{font-weight:900;letter-spacing:4px;color:var(--gold-2);font-size:15px;line-height:1}
+    .brand-tag{font-size:10px;letter-spacing:2.7px;text-transform:uppercase;color:rgba(255,255,255,.54);margin-top:5px;white-space:nowrap}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .pill-btn{
+      border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--white);
+      border-radius:999px;padding:11px 15px;font-size:12px;font-weight:800;letter-spacing:.9px;
+      display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:.24s ease;
+    }
+    .pill-btn:hover{border-color:rgba(246,219,131,.8);transform:translateY(-1px);background:rgba(215,169,53,.08)}
+    .lang-toggle{display:flex;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:4px}
+    .lang-toggle button{border:0;background:transparent;color:var(--muted);padding:7px 11px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:1px}
+    .lang-toggle button.active{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#160e02}
+    .screen{display:none;max-width:1220px;margin:0 auto;animation:fadeUp .28s ease both}
+    .screen.active{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:stretch;min-height:calc(100vh - 200px)}
+    .hero-card,.glass-card{
+      border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+      background:linear-gradient(155deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 36%, rgba(215,169,53,.045));
+      backdrop-filter:blur(16px);overflow:hidden;position:relative;
+    }
+    .hero-card{padding:52px 42px;display:flex;flex-direction:column;justify-content:center}
+    .hero-card::before,.deity-panel::before,.feature-hero::before{
+      content:"";position:absolute;inset:0;opacity:.16;pointer-events:none;
+      background:
+        radial-gradient(circle at 78% 42%, rgba(255,157,26,.7), transparent 26%),
+        linear-gradient(90deg, transparent 0 8%, rgba(215,169,53,.22) 8.3% 8.6%, transparent 8.8% 100%),
+        repeating-linear-gradient(110deg, transparent 0 18px, rgba(255,255,255,.05) 19px 20px);
+    }
+    .eyebrow{font-size:12px;font-weight:900;letter-spacing:4px;text-transform:uppercase;color:var(--gold-2);margin-bottom:18px;position:relative}
+    h1{font-family:var(--font-head);font-size:clamp(48px,8vw,96px);font-weight:950;line-height:.88;letter-spacing:-5px;position:relative;text-transform:uppercase}
+    h1 span{display:block;color:var(--gold);text-shadow:0 0 32px rgba(215,169,53,.22)}
+    .lead{position:relative;color:var(--muted);font-size:16px;line-height:1.8;max-width:650px;margin-top:26px}
+    .hero-buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px;position:relative}
+    .gold-btn,.outline-btn,.ghost-btn{
+      border:0;border-radius:16px;padding:15px 20px;font-weight:950;font-size:12px;text-transform:uppercase;letter-spacing:1.2px;transition:.22s ease;display:inline-flex;align-items:center;gap:10px;justify-content:center
+    }
+    .gold-btn{background:linear-gradient(135deg,var(--gold-2),var(--gold) 45%,var(--gold-3));color:#140c02;box-shadow:0 16px 32px rgba(215,169,53,.2)}
+    .gold-btn:hover,.outline-btn:hover,.ghost-btn:hover{transform:translateY(-2px)}
+    .outline-btn{background:rgba(255,255,255,.025);border:1px solid rgba(246,219,131,.5);color:var(--gold-2)}
+    .ghost-btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);color:#fff}
+    .hero-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px;position:relative}
+    .stat-box{border:1px solid rgba(215,169,53,.18);border-radius:18px;padding:18px;background:rgba(0,0,0,.24)}
+    .stat-num{font-size:26px;color:var(--gold-2);font-weight:950}.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:5px;line-height:1.35}
+    .deity-panel{min-height:520px;display:flex;flex-direction:column;justify-content:space-between;padding:28px;position:relative;background:
+      radial-gradient(circle at 55% 50%, rgba(255,157,26,.35), transparent 35%),
+      linear-gradient(145deg, rgba(16,33,70,.42), rgba(0,0,0,.78)),
+      linear-gradient(90deg, rgba(215,169,53,.09), transparent);}
+    .columns-bg{position:absolute;inset:0;opacity:.25;background:
+      radial-gradient(ellipse at 12% 25%, rgba(255,255,255,.18), transparent 16%),
+      radial-gradient(ellipse at 90% 18%, rgba(255,255,255,.16), transparent 18%);filter:blur(1px)}
+    .deity-visual{position:relative;display:grid;place-items:center;flex:1;min-height:330px}.deity-visual img{width:min(340px,78%);height:auto;object-fit:contain;filter:drop-shadow(0 30px 50px rgba(0,0,0,.55)) drop-shadow(0 0 34px rgba(215,169,53,.38))}.logo-orb{width:min(420px,94%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%, rgba(215,169,53,.20), rgba(0,0,0,.10) 50%, rgba(0,0,0,.34) 74%);border:1px solid rgba(215,169,53,.22);box-shadow:inset 0 0 70px rgba(215,169,53,.08)}
+    .deity-caption{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.caption-title{font-size:34px;font-weight:950;letter-spacing:-1px}.caption-sub{color:var(--muted);font-size:13px;margin-top:7px;line-height:1.5}.caption-badge{white-space:nowrap;border:1px solid rgba(246,219,131,.45);border-radius:999px;padding:11px 14px;color:var(--gold-2);font-size:12px;font-weight:900;background:rgba(0,0,0,.2)}
+    .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}.quick-card{position:relative;border:1px solid rgba(215,169,53,.16);border-radius:22px;min-height:170px;padding:22px;background:linear-gradient(145deg, rgba(255,255,255,.06), rgba(0,0,0,.2));overflow:hidden;transition:.25s ease;text-align:left;color:#fff}.quick-card::after{content:"";position:absolute;right:-36px;bottom:-38px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,var(--gold),transparent 68%);opacity:.1}.quick-card:hover{transform:translateY(-5px);border-color:rgba(246,219,131,.65)}.quick-icon{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:rgba(215,169,53,.12);border:1px solid rgba(215,169,53,.22);margin-bottom:18px;font-size:25px}.quick-title{font-weight:950;font-size:18px}.quick-desc{font-size:13px;color:var(--muted);line-height:1.55;margin-top:8px}.quick-arrow{position:absolute;right:20px;top:20px;color:var(--gold-2);font-weight:900}
+    .bottom-dock{position:fixed;z-index:92;left:50%;bottom:18px;transform:translateX(-50%);width:min(940px,calc(100% - 26px));display:flex;gap:6px;padding:8px;border:1px solid var(--line);border-radius:26px;background:rgba(7,7,7,.78);backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.48)}.dock-btn{flex:1;min-width:0;border:0;background:transparent;color:rgba(255,255,255,.58);border-radius:20px;padding:11px 8px;display:flex;flex-direction:column;gap:5px;align-items:center;transition:.22s ease}.dock-btn span:first-child{font-size:18px}.dock-btn span:last-child{font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}.dock-btn.active,.dock-btn:hover{background:linear-gradient(135deg,rgba(215,169,53,.22),rgba(16,33,70,.22));color:var(--gold-2)}
+    .page-head{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch;margin-bottom:24px}.feature-hero{position:relative;min-height:310px;border:1px solid var(--line);border-radius:var(--radius);padding:34px;overflow:hidden;background:radial-gradient(circle at 72% 42%, rgba(255,157,26,.22), transparent 32%),linear-gradient(145deg, rgba(16,33,70,.35), rgba(0,0,0,.64))}.feature-title{font-size:clamp(38px,6vw,72px);font-weight:950;letter-spacing:-3px;line-height:.92;text-transform:uppercase;position:relative}.feature-title span{color:var(--gold)}.feature-copy{position:relative;color:var(--muted);font-size:15px;line-height:1.8;margin-top:20px;max-width:760px}.mini-info{display:grid;gap:12px}.info-card{border:1px solid rgba(215,169,53,.16);border-radius:20px;background:rgba(255,255,255,.04);padding:18px}.info-label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--gold-2);font-weight:900;margin-bottom:8px}.info-value{color:rgba(255,255,255,.82);font-size:14px;line-height:1.55}
+    .tabs{display:flex;gap:8px;overflow-x:auto;padding:5px 0 16px;margin-bottom:16px}.tab-btn{border:1px solid rgba(215,169,53,.18);background:rgba(255,255,255,.04);color:rgba(255,255,255,.62);border-radius:999px;padding:11px 15px;font-size:11px;font-weight:950;text-transform:uppercase;letter-spacing:.9px;white-space:nowrap}.tab-btn.active{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#140c02;border-color:transparent}.search-row{display:flex;gap:12px;margin:12px 0 22px}.search-input{width:100%;border:1px solid rgba(215,169,53,.18);background:rgba(0,0,0,.22);border-radius:16px;color:#fff;padding:15px 17px;outline:none}.search-input:focus{border-color:rgba(246,219,131,.58)}
+    .cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.data-card{border:1px solid rgba(215,169,53,.16);border-radius:22px;background:linear-gradient(145deg, rgba(255,255,255,.055), rgba(0,0,0,.22));padding:18px;position:relative;overflow:hidden;min-height:124px}.data-card:hover{border-color:rgba(246,219,131,.48)}.image-slot{height:112px;border:1px dashed rgba(215,169,53,.28);border-radius:18px;display:grid;place-items:center;margin-bottom:14px;color:rgba(255,255,255,.35);font-size:12px;text-transform:uppercase;letter-spacing:1px;background:linear-gradient(135deg,rgba(215,169,53,.05),rgba(16,33,70,.12))}.item-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item-name{font-weight:950;font-size:16px;line-height:1.25}.item-price{font-weight:950;color:var(--gold-2);white-space:nowrap}.item-desc{margin-top:9px;color:var(--muted);font-size:12.5px;line-height:1.5}.badge{display:inline-flex;width:max-content;border:1px solid rgba(215,169,53,.28);border-radius:999px;padding:6px 9px;color:var(--gold-2);font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:900;background:rgba(215,169,53,.06);margin-top:12px}.price-note{color:rgba(255,255,255,.45);font-size:11px;line-height:1.5;margin-top:16px}
+    .room-tier{margin-bottom:24px}.tier-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 14px}.tier-title{font-size:30px;font-weight:950;text-transform:uppercase;letter-spacing:-1px}.tier-title span{color:var(--gold)}.tier-meta{color:var(--muted);font-size:13px;text-align:right}.room-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:13px}.room-card{border:1px solid rgba(215,169,53,.18);border-radius:22px;background:linear-gradient(145deg, rgba(255,255,255,.06), rgba(0,0,0,.25));padding:15px;transition:.22s ease;position:relative;overflow:hidden}.room-card:hover{transform:translateY(-4px);border-color:rgba(246,219,131,.62)}.god-medal{height:118px;border-radius:18px;background:radial-gradient(circle at 48% 42%,rgba(255,157,26,.22),transparent 52%),linear-gradient(145deg,rgba(16,33,70,.32),rgba(0,0,0,.26));display:grid;place-items:center;margin-bottom:13px;border:1px solid rgba(215,169,53,.18)}.god-medal svg{width:92px;height:92px}.room-title{font-size:15px;font-weight:950}.room-sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4}.room-actions{display:flex;gap:8px;margin-top:13px}.small-btn{flex:1;border:1px solid rgba(215,169,53,.22);background:rgba(0,0,0,.18);color:var(--gold-2);border-radius:12px;padding:10px 9px;font-size:10px;text-transform:uppercase;font-weight:950;letter-spacing:.7px}.small-btn:hover{background:rgba(215,169,53,.12)}
+    .package-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.package-card{min-height:250px}.package-price{font-size:30px;font-weight:950;color:var(--gold-2);margin:16px 0 6px}.package-list{list-style:none;display:grid;gap:8px;margin-top:14px}.package-list li{color:rgba(255,255,255,.7);font-size:12.8px;line-height:1.35;padding-left:18px;position:relative}.package-list li::before{content:"✦";position:absolute;left:0;color:var(--gold);font-size:10px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.coming-panel{min-height:430px;display:grid;place-items:center;text-align:center}.coming-panel .big{font-size:70px;font-weight:950;color:var(--gold-2);letter-spacing:-4px;text-transform:uppercase}.coming-panel p{color:var(--muted);max-width:620px;line-height:1.8;margin:18px auto 0}.age-gate{border:1px solid rgba(215,169,53,.2);border-radius:var(--radius);padding:28px;background:linear-gradient(145deg,rgba(178,50,40,.16),rgba(0,0,0,.16));margin-bottom:20px}.age-gate strong{color:var(--gold-2)}.age-gate p{color:var(--muted);line-height:1.7;margin:8px 0 18px}.promo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.promo-card{background:radial-gradient(circle at 50% 0%,rgba(255,157,26,.24),transparent 46%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.25));border-color:rgba(215,169,53,.22)}.promo-name{font-size:18px;font-weight:950;text-transform:uppercase}.promo-main{font-size:42px;font-weight:950;color:var(--amber);letter-spacing:-2px;margin:10px 0}.promo-row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}.promo-row span:first-child{color:rgba(255,255,255,.67)}.promo-row span:last-child{font-weight:950;color:var(--white)}
+    .modal{position:fixed;z-index:999;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:22px}.modal.open{display:flex}.modal-box{width:min(760px,100%);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:28px;background:linear-gradient(145deg,#16100a,#080808);box-shadow:var(--shadow);padding:24px;position:relative}.modal-close{position:absolute;right:16px;top:14px;width:42px;height:42px;border:1px solid rgba(215,169,53,.24);background:rgba(0,0,0,.2);color:#fff;border-radius:50%;font-size:18px}.gallery-placeholders{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.gallery-placeholders div{aspect-ratio:1.2;border-radius:18px;border:1px dashed rgba(215,169,53,.32);display:grid;place-items:center;color:rgba(255,255,255,.35);background:rgba(255,255,255,.035)}.footer-note{text-align:center;color:rgba(255,255,255,.42);font-size:11px;margin-top:24px;line-height:1.7}.hidden{display:none!important}
+    @media(max-width:1040px){.hero-grid,.page-head,.two-col{grid-template-columns:1fr}.quick-grid{grid-template-columns:repeat(2,1fr)}.cards-grid{grid-template-columns:repeat(2,1fr)}.room-grid{grid-template-columns:repeat(3,1fr)}.package-grid,.promo-grid{grid-template-columns:repeat(2,1fr)}.mini-info{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:680px){.app-shell{padding:86px 14px 106px}.topbar{height:68px;padding:0 14px}.brand-mark{width:40px;height:40px;flex-basis:40px;padding:4px}.brand-mark img{max-width:31px;max-height:31px}.brand-name{font-size:13px;letter-spacing:2.5px}.brand-tag{display:none}.top-actions .pill-btn{display:none}.hero-card{padding:34px 24px}.hero-grid{min-height:auto}.hero-stat-row{grid-template-columns:1fr}.quick-grid,.cards-grid,.room-grid,.package-grid,.promo-grid,.mini-info{grid-template-columns:1fr}.feature-hero{padding:26px 22px}.feature-title{letter-spacing:-2px}.bottom-dock{bottom:10px;overflow-x:auto;justify-content:flex-start}.dock-btn{min-width:74px}.caption-title{font-size:24px}.deity-panel{min-height:430px}.page-head{gap:14px}.search-row{flex-direction:column}.tier-head{align-items:flex-start;flex-direction:column}.tier-meta{text-align:left}.gallery-placeholders{grid-template-columns:repeat(2,1fr)}h1{letter-spacing:-3px}.coming-panel .big{font-size:42px;letter-spacing:-2px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" data-screen="home" aria-label="Home" style="border:0;background:transparent;color:inherit;cursor:pointer">
+      <div class="brand-mark">
+        <img
+          src="https://drive.google.com/thumbnail?id=1_ccUH9UBRMXMyUngSlCcOvYtdRk2YBff&sz=w220"
+          alt="Hades Spacebar Logo"
+          loading="eager"
+        >
+      </div>
+      <div class="brand-text"><div class="brand-name">HADES SPACEBAR</div><div class="brand-tag" id="brandTag">Pusat Hiburan Terpadu</div></div>
+    </button>
+    <div class="top-actions">
+      <button class="pill-btn" data-screen="booking" id="topBook">Reservasi</button>
+      <div class="lang-toggle" aria-label="Language toggle"><button id="langId" class="active">ID</button><button id="langEn">EN</button></div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="screen-home" class="screen active"></section>
+    <section id="screen-restaurant" class="screen"></section>
+    <section id="screen-karaoke" class="screen"></section>
+    <section id="screen-packages" class="screen"></section>
+    <section id="screen-club" class="screen"></section>
+    <section id="screen-bar" class="screen"></section>
+    <section id="screen-hotel" class="screen"></section>
+    <section id="screen-alcohol" class="screen"></section>
+    <section id="screen-booking" class="screen"></section>
+    <div class="footer-note" id="globalFooter"></div>
+  </main>
+
+  <nav class="bottom-dock" id="dock"></nav>
+
+  <div class="modal" id="modal"><div class="modal-box" id="modalBox"><button class="modal-close" id="modalClose">×</button><div id="modalBody"></div></div></div>
+
+  <script>
+    const CONFIG = {
+      address:'Jl. Abdul Rahman Saleh No. 99, Palu, Sulawesi Tengah',
+      email:'hadesspacebar88@gmail.com',
+      instagram:'@hades.spacebar',
+      tiktok:'@hadesspacebar',
+      hours:'12.00 – 04.00 WITA',
+      phones:{ cs:'6282259333398', dewi:'6282115661129', tiara:'6285159054744', vio:'6282117706665' }
+    };
+    const state = { lang:'id', screen:'home', restaurantTab:'food-things', drinkTab:'coffee', alcoholTab:'promo', alcoholAllowed:false, search:'' };
+    const copy = {
+      id:{
+        reserve:'Reservasi', home:'Beranda', restaurant:'Restoran', karaoke:'Karaoke', packages:'Paket', club:'Klub', bar:'Bar', hotel:'Hotel', alcohol:'Menu Khusus', booking:'Reservasi',
+        heroEye:'Palu, Sulawesi Tengah', heroTitle1:'HADES', heroTitle2:'SPACEBAR', heroLead:'Pusat hiburan terpadu di Kota Palu dengan konsep modern premium: restoran, Karaoke TV, klub hiburan, bar, hotel, hingga kebutuhan acara perusahaan dalam satu kawasan.',
+        explore:'Lihat Unit', bookNow:'Reservasi Sekarang', profile:'Profil Perusahaan', profileCopy:'Hades Spacebar menghadirkan pengalaman pusat hiburan terpadu dengan fasilitas mewah, pelayanan profesional, privasi pengunjung, area parkir luas, serta 15 room karaoke premium yang didukung kualitas audio visual berstandar internasional.',
+        statRooms:'Room Karaoke', statUnits:'Unit Pengalaman', statOpen:'Operasional', quickTitle:'Pilih Kebutuhanmu', quickDesc:'Semua menu utama disiapkan di depan seperti aplikasi. Tinggal klik unit yang ingin dilihat.',
+        restaurantTitle:'Restoran', restaurantLead:'Menu ala carte Hades terdiri dari hidangan tradisional, Indonesia, Barat, Chinese, kopi, teh, jus, soda, milkshake, dan smoothies. Foto PNG tiap menu disiapkan sebagai slot kosong dulu.',
+        karaokeTitle:'Karaoke TV', karaokeLead:'15 room karaoke mewah dengan peredam suara, sofa nyaman, Smart TV 54 inci, kualitas suara impor dari Italia, toilet privat, WiFi, layanan room service, dan pilihan VIP/VVIP.',
+        packageTitle:'Paket Keluarga & Acara', packageLead:'Paket keluarga dan acara untuk ulang tahun, arisan, makan malam keluarga, meeting kecil, dan momen bersama. Sudah termasuk makan siang/malam, minuman, coffee break, dekorasi tertentu, dan gratis karaoke 2 jam di VIP room.',
+        clubTitle:'Klub & Hiburan', clubLead:'Ruang hiburan malam modern untuk live music, penampilan DJ, dan pengalaman nightlife di Palu dengan kesan premium dan profesional-fun.',
+        barTitle:'Bar', barLead:'Bar Hades akan menjadi pengalaman tersendiri untuk pilihan minuman yang dikurasi dan suasana yang lebih sophisticated. Status dapat ditampilkan sebagai segera hadir sampai grand opening.',
+        hotelTitle:'Hotel', hotelLead:'Unit hotel disiapkan sebagai bagian dari ekosistem Hades untuk pengalaman menginap yang terintegrasi dengan hiburan, restoran, dan karaoke.',
+        alcoholTitle:'Menu Khusus Dewasa', alcoholLead:'Menu alkohol dibuat sebagai tampilan terpisah dari halaman publik utama. Akses ini cocok untuk kebutuhan reservasi room, happy hour, dan paket privat.',
+        bookingTitle:'Reservasi & Kontak', bookingLead:'Untuk cek ketersediaan room, reservasi restoran, acara perusahaan, atau pertanyaan detail harga, langsung arahkan ke WhatsApp.',
+        photoSlot:'Slot Foto PNG', viewGallery:'Galeri', bookWA:'Reservasi via WA', capacity:'Kapasitas', price:'Harga', perHour:'/ jam', coming:'Segera Hadir', open:'Buka', search:'Cari menu...', allPriceNote:'Harga belum termasuk pajak & layanan. Foto menu bisa ditambahkan belakangan.',
+        enterAlcohol:'Saya berusia 21+ dan ingin melihat menu', ageTitle:'Area menu khusus dewasa', ageText:'Bagian ini dipisahkan dari halaman utama agar profil perusahaan tetap aman untuk audiens perusahaan, keluarga, dan publik umum.',
+        happyHour:'Jam Promo', packageRoom:'Paket Room', bottleMenu:'Menu Botol', cocktail:'Koktail', contact:'Kontak', footer:'© 2026 Hades Spacebar · Sistem Pengalaman Digital · Palu, Sulawesi Tengah', brandTag:'Pusat Hiburan Terpadu', captionBadge:'KAMI #1 ENTERTAINMENT', facilities:'Fasilitas', location:'Lokasi', operationalHours:'Jam Operasional', whatsappDirect:'WhatsApp Langsung', nowOpen:'Sudah Buka', terms:'Syarat & Ketentuan Berlaku · Harga belum termasuk pajak & layanan.', karaokeRoom:'Room Karaoke'
+      },
+      en:{
+        reserve:'Reserve', home:'Home', restaurant:'Restaurant', karaoke:'Karaoke', packages:'Packages', club:'Club', bar:'Bar', hotel:'Hotel', alcohol:'Adults Menu', booking:'Booking',
+        heroEye:'Palu, Central Sulawesi', heroTitle1:'HADES', heroTitle2:'SPACEBAR', heroLead:'An integrated premium entertainment destination in Palu: restaurant, Karaoke TV, club & entertainment, bar, hotel, and corporate event needs in one ecosystem.',
+        explore:'Explore Units', bookNow:'Book Now', profile:'Company Profile', profileCopy:'Hades Spacebar delivers a one stop entertainment destination with luxurious facilities, professional service, guest privacy, spacious parking, and 15 premium karaoke rooms supported by international-standard audio visual quality.',
+        statRooms:'Karaoke Rooms', statUnits:'Experience Units', statOpen:'Operating Hours', quickTitle:'Choose Your Need', quickDesc:'All main tools are placed upfront like an app. Tap any unit to explore.',
+        restaurantTitle:'Restaurant', restaurantLead:'Hades ala carte menu includes traditional, Indonesian, Western, Chinese dishes, coffee, tea, juice, soda, milkshake, and smoothies. PNG photo slots are prepared for future uploads.',
+        karaokeTitle:'Karaoke TV', karaokeLead:'15 super luxurious karaoke rooms with soundproofing, comfortable sofas, 54-inch smart TV, imported Italian sound quality, private toilet, WiFi, room service, and VIP/VVIP options.',
+        packageTitle:'Family & Event Package', packageLead:'Packages for birthdays, arisan, family dinners, small meetings, and special gatherings. Includes lunch/dinner, drinks, coffee break, selected decoration, and free 2-hour VIP karaoke room.',
+        clubTitle:'Club & Entertainment', clubLead:'A modern nightlife and entertainment space for live music, DJ performance, and premium nightlife experience in Palu.',
+        barTitle:'Bar', barLead:'Hades Bar will become a dedicated experience for curated beverages and a more sophisticated ambience. It can remain coming soon until grand opening.',
+        hotelTitle:'Hotel', hotelLead:'The hotel unit is prepared as part of the Hades ecosystem for an integrated stay with entertainment, restaurant, and karaoke.',
+        alcoholTitle:'Private Alcohol Menu', alcoholLead:'The alcohol menu is separated from the main public profile. This screen is suitable for room reservation, happy hour, and private package needs.',
+        bookingTitle:'Booking & Contact', bookingLead:'For room availability, restaurant reservations, corporate events, or detailed pricing questions, direct guests to WhatsApp.',
+        photoSlot:'PNG Photo Slot', viewGallery:'Gallery', bookWA:'Book WA', capacity:'Capacity', price:'Price', perHour:'/ hour', coming:'Coming Soon', open:'Open', search:'Search menu...', allPriceNote:'Prices exclude tax & service. Menu photos can be added later.',
+        enterAlcohol:'I am 21+ and want to view the menu', ageTitle:'Adults-only menu area', ageText:'This section is separated from the main page so the company profile remains safe for corporate, family, and general public audiences.',
+        happyHour:'Happy Hour', packageRoom:'Room Package', bottleMenu:'Bottle Menu', cocktail:'Cocktail', contact:'Contact', footer:'© 2026 Hades Spacebar · Digital Experience System · Palu, Central Sulawesi', brandTag:'One Stop Entertainment', captionBadge:'WE ARE #1 STOP', facilities:'Facilities', location:'Location', operationalHours:'Operating Hours', whatsappDirect:'WhatsApp Direct', nowOpen:'Now Open', terms:'T & C Applied · Price not include tax & service.', karaokeRoom:'Karaoke Room'
+      }
+    };
+    const navItems = [
+      ['home','⌂'],['restaurant','🍽'],['karaoke','🎤'],['packages','✦'],['club','◐'],['bar','🍸'],['hotel','▣'],['alcohol','21+'],['booking','☏']
+    ];
+    const quickItems = [
+      ['restaurant','🍽'],['karaoke','🎤'],['packages','✦'],['club','◐'],['bar','🍸'],['hotel','▣'],['alcohol','21+'],['booking','☏']
+    ];
+    const restaurantTabs = [
+      {id:'food-things', idLabel:'Menu Untuk Bersama', enLabel:'Things to Share', type:'food'},
+      {id:'food-main', idLabel:'Hidangan Utama', enLabel:'Main Course', type:'food'},
+      {id:'food-noodles', idLabel:'Spageti & Mi', enLabel:'Spaghetti & Noodles', type:'food'},
+      {id:'food-manado', idLabel:'Masakan Manado', enLabel:'Manado Cuisine', type:'food'},
+      {id:'drink-coffee', idLabel:'Kopi & Susu', enLabel:'Coffee & Milk', type:'drink'},
+      {id:'drink-tea', idLabel:'Teh & Matcha', enLabel:'Tea & Matcha', type:'drink'},
+      {id:'drink-juice', idLabel:'Jus / Soda / Minuman Ringan', enLabel:'Juice / Soda / Soft Drinks', type:'drink'},
+      {id:'drink-milkshake', idLabel:'Milkshake & Smoothies', enLabel:'Milkshake & Smoothies', type:'drink'}
+    ];
+    const menuData = {
+      'food-things':[
+        ['Perkedel Jagung','30K','Golden corn fritters with aromatic spices.'],['Chicken Skin','35K','Crispy seasoned chicken skin.'],['Calamari Crispy','60K','Fried strip calamari served with tartare sauce.'],['Tahu Cabe Garam','35K','Fried bean curd tossed with salt and chili.'],['Cireng','30K','Sundanese tapioca snack served with sweet-spicy rujak sauce.'],['Tempe Mendoan','35K','Lightly battered tempeh, soft inside and crisp outside.'],['Pisang Goreng','35K','Sweet banana slices fried golden.'],['French Fries','40K','Crispy golden fries.'],['Singkong Crispy','35K','Crispy cassava with signature spicy sambal.'],['Bitterballen','50K','Golden-fried bitterballen with creamy beef ragout.'],['Mix Platter','60K','Curated crispy comfort snacks for sharing.'],['Nachos','50K','Corn tortilla with chili con carne, guacamole, salsa roja, and sour cream.'],['Sosis Solo','45K','Solo-style chicken crepe, lightly fried.'],['Sate Lilit Hades','45K','Balinese-style minced chicken wrapped on lemongrass.']
+      ],
+      'food-main':[
+        ['Chicken Cordon Bleu','55K','Breaded chicken with beef and melted cheese.'],['Chicken Drumstick','50K','Marinated drumsticks fried golden.'],['Chicken Salted Egg','50K','Crispy chicken tossed in salted egg sauce.'],['Chicken Wing','50K','Fried chicken wings tossed with BBQ sauce.'],['Fish & Chips','65K','Dory fish with fries, salad, and tartar sauce.'],['Dori Fish Lada Garam','45K','Crispy dory with salt and pepper seasoning.'],['Udang Tempura','45K','Crispy fried shrimp tempura.'],['Sirloin Steak','165K','Grilled sirloin served with fries, vegetables, and sauce.'],['Chicken Steak','70K','Grilled chicken steak with fries and vegetables.'],['Tuna Grill','50K','Grilled tuna steak with smoky aroma.'],['Crispy Duck Hades','60K','Traditional crispy duck with sambal.'],['Ayam Goreng Ketumbar','45K','Chicken with coriander, garlic, and spices.'],['Iga Bakar','85K','Grilled beef ribs with savory glaze.'],['Dragon Friedrice','45K','Hades-style fried rice.'],['Nasi Goreng Buntut','45K','Oxtail fried rice.'],['Nasi Goreng Hades','45K','Signature Indonesian-style Hades fried rice.'],['Nasi Putih','10K','Steamed white rice.'],['Sup Iga','85K','Beef ribs soup with aromatic clear broth.'],['Soup Buntut','85K','Oxtail soup with vegetables and spices.'],['Chef Salad','50K','Fresh romaine, grilled chicken, parmesan, poached egg, and house dressing.']
+      ],
+      'food-noodles':[
+        ['Spaghetti Bolognese','55K','Classic spaghetti with meaty tomato sauce.'],['Spaghetti Carbonara','60K','Creamy spaghetti with bacon, cheese, and black pepper.'],['Spaghetti Aglio Olio','55K','Olive oil, garlic, and chili flakes.'],['Spaghetti Cumi Hitam','60K','Black squid ink spaghetti with tender squid.'],['Kwetiau Goreng Seafood','40K','Stir-fried flat rice noodles with seafood.'],['Kwetiaw Kuah Ayam','40K','Flat rice noodles in chicken broth.'],['Kwetiaw Kuah Seafood','40K','Flat rice noodles in seafood broth.'],['Kwetiau Goreng','40K','Stir-fried flat rice noodles.'],['Mie Goreng Jawa','40K','Traditional Javanese-style fried noodles.'],['Capcay Seafood','40K','Fresh vegetables and seafood stir-fried with garlic sauce.']
+      ],
+      'food-manado':[
+        ['Rahang Tuna Goreng (Large)','110K','Fried tuna jaw, large portion.'],['Dada Tuna Goreng','50K','Fried tuna brisket with sambal dabu-dabu.'],['Tuna Woku','50K','Tuna in Manado woku spice blend.'],['Woku Ayam','50K','Chicken simmered in golden woku broth.'],['Cumi Woku','60K','Squid in signature yellow woku spice paste.'],['Bubur Manado','38K','Manado rice porridge with vegetables.'],['Bunga Pepaya Tumis','25K','Sautéed papaya flower with aromatic spices.'],['Kangkung Bunga Pepaya','30K','Water spinach with papaya blossom.'],['Kangkung Tumis','25K','Sautéed water spinach Manado-style.']
+      ],
+      'drink-coffee':[
+        ['Americano','25K'],['Affogato Coffee','35K'],['Kopi Susu Hades','25K'],['Cappuccino','25K'],['Coffee Latte','25K'],['Moccachino','29K'],['Coffee Gula Aren','29K'],['Hades Latte Cheesecake','32K'],['Hazelnut Latte','29K'],['Salted Caramel Coffee','29K'],['Butterscotch Coffee','29K'],['Avocado Coffee','35K'],['Rainbow Ice Cream','25K']
+      ],
+      'drink-tea':[
+        ['Hot Tea','20K'],['Iced Tea','25K'],['Iced Lychee Tea','25K'],['Iced Lemon Tea','25K'],['Iced Peach Tea','25K'],['Iced Strawberry Tea','25K'],['Iced Macadamia Tea','25K'],['Blueberry Iced Tea Blend','25K'],['Orange Blossom Iced Tea','25K'],['Hot Matcha','29K'],['Iced Matcha','29K'],['Matcha Sunrise','30K'],['Green Macadamia','30K'],['Chocolate Ice Cream Add On','8K'],['Vanilla Ice Cream Add On','8K'],['Strawberry Ice Cream Add On','8K']
+      ],
+      'drink-juice':[
+        ['Coca Cola','20K'],['Sprite','20K'],['Mineral Water','18K'],['Watermelon Juice','25K'],['Melon Juice','25K'],['Dragon Fruit Juice','25K'],['Orange Juice','25K'],['Lime Juice','25K'],['Avocado Juice','25K'],['Mango Juice','25K'],['Kiwi Soda','35K'],['Strawberry Soda','35K'],['Lychee Soda','35K'],['Peach Soda','35K'],['Soda Water','20K']
+      ],
+      'drink-milkshake':[
+        ['Strawberry Milkshake','25K'],['Vanilla Milkshake','25K'],['Chocolate Milkshake','25K'],['Iced Hazelnut Milk','25K'],['Iced Coco Regal Milk','25K'],['Iced Chocolate Milk','25K'],['Rainbow Affogato','35K'],['Hot Chocolate Milk','25K'],['Special Smoothies Hades','40K','Melon, Sunkist, Banana, Strawberry'],['Fruity Coconut Delight','40K','Avocado, Dragon Fruit, Melon, Pineapple'],['Rainbow Freshner','40K','Mango, Dragon Fruit, Avocado, Banana'],['Mixed Fruit with Sunkist','40K','Papaya, Avocado, Pineapple, Banana, Sunkist'],['Dragon Fruity Delight','40K','Papaya, Dragon Fruit, Avocado, Jackfruit']
+      ]
+    };
+    const rooms = [
+      {tier:'medium', label:'Medium Room', capacity:'5–8 orang', capacityEn:'5–8 persons', price:'300K', names:['Aphrodite','Nike','Hermes','Eros','Hestia','Thalia','Nyx','Artemis','Selene','Helios']},
+      {tier:'vip', label:'VIP Room', capacity:'12–15 orang', capacityEn:'12–15 persons', price:'400K', names:['Poseidon','Apollo']},
+      {tier:'vvip', label:'VVIP Room', capacity:'max 25 orang', capacityEn:'max 25 persons', price:'450K', names:['Zeus','Hera','Athena']}
+    ];
+    const familyPackages = [
+      {name:'Birthday Package', price:'IDR 255.000++ / pax', min:'Minimal 10 pax', descId:'Paket ulang tahun dengan makan siang/malam, minuman, rehat kopi, dekorasi kecil, dan gratis karaoke 2 jam di VIP room.', descEn:'Birthday package with dinner/lunch, drinks, coffee break, small decoration, and free 2-hour VIP karaoke room.'},
+      {name:'Arisan Package', price:'IDR 220.000++ / pax', min:'Minimal 10 pax', descId:'Paket kumpul arisan dengan menu keluarga dan fasilitas karaoke premium.', descEn:'Arisan gathering package with family menu and premium karaoke facilities.'},
+      {name:'Hades Family Package', price:'IDR 280.000++ / pax', min:'Minimal 10 pax', descId:'Paket makan keluarga dengan benefit lengkap Hades Spacebar.', descEn:'Family dinner package with full Hades Spacebar benefits.'},
+      {name:'Space Family Package', price:'IDR 265.000++ / pax', min:'Minimal 5 pax', descId:'Paket keluarga lebih fleksibel untuk jumlah tamu lebih kecil.', descEn:'More flexible family package for smaller groups.'}
+    ];
+    const packageBenefits = ['Dinner or Lunch','Drinks','Afternoon Tea & Cake','Small Decoration (Birthday Only)','Free Karaoke 2 Hours VIP Room','Extra Discount 20% Karaoke Extra Time','Discount 10% F&B Transaction','YouTube Premium','Best Quality Karaoke Equipment','LED TV 54 Inch','WiFi Access','Toilet','Room Service','Ala Carte Menu'];
+    const packageMenu = {
+      'Makanan Indonesia':['Sup Ayam Jamur','Nasi Putih','Mie Goreng Sayuran','Orek Sayur & Tahu','Gulai Tempe Tahu','Ayam Opor Kuning','Sliced Fruits','Kerupuk','Sambal','Acar'],
+      'Makanan Western':['Minestrone Sup','Steam Rice','Spaghetti Bolognese','Cauliflower Mimosa','Dori Fish with Butter Lemon Sauce','Egg Boiled Sauce Blackpepper','Sliced Fruits','Kerupuk','Sambal','Acar'],
+      'Makanan Chinese':['Soup Bihun Telur Puyuh','Nasi Putih','Mie Goreng Singapore','Capcay Seafood','Ayam Kung Pao','Sambal Goreng Kentang','Sliced Fruits','Kerupuk','Acar','Sambal'],
+      'Tradisional Palu':['Soup Binte Jagung Manis','Nasi Putih','Laksa Goreng Sayuran','Sayur Nangka','Telur Goreng Pedas','Ayam Bakar Biromaru','Pisang Kecil','Kerupuk','Acar','Sambal']
+    };
+    const coffeeBreak = {
+      'CB 1':['Coffee & Tea','Beef Samosa','Beef Turn Over','Choco Roullade'],
+      'CB 2':['Coffee & Tea','Chicken Sausage','Pandan Cheese','Pandan Roullade'],
+      'CB 3':['Coffee & Tea','Martabak Telur','Choco Roullade','Choco Enclair'],
+      'CB 4':['Coffee & Tea','Vegetable Tofu','Lumpia','Choux']
+    };
+    const happyHour = [
+      {name:'Red Label', headline:'Promo 1050K', two:'1,950K', three:'2,950K'},
+      {name:'Captain Morgan', headline:'Promo 800K', two:'1,450K', three:'2,100K'},
+      {name:'Bombay Sapphire', headline:'Promo 1150K', two:'2,150K', three:'3,200K'},
+      {name:'Chivas 12 + Black Label', headline:'Promo 1200K', two:'2,200K', three:'3,250K'}
+    ];
+    const alcoholTabs = [
+      ['promo','Happy Hour'],['cocktail','Cocktail'],['bottle','Bottle Menu'],['room-single','Single Package'],['room-double','Double Package']
+    ];
+    const alcohol = {
+      cocktail:[
+        ['Screw Driver','250K','Vodka, Orange Juice'],['Margarita','250K','Tequila, Fresh Lime, Simple Syrup, Triple Sec Liqueur'],['Summer Illusion','250K','Vodka, Melon Liqueur, Blue Curacao, Pineapple Juice'],['Kamikaze','250K','Vodka, Triple Sec Liqueur, Lime Juice'],['Hades Long Island Blue','310K','Vodka, Gin, Rum, Triple Sec, Sweet & Sour, Tequila, Blue Curacao'],['Hades Long Island Iced Tea','310K','Vodka, Gin, Rum, Triple Sec, Sweet & Sour, Tequila'],['Lychee Margarita','250K','Tequila, Fresh Lime, Lychee Syrup, Triple Sec Liqueur'],['Orange Margarita','250K','Tequila, Fresh Lime, Orange Syrup, Triple Sec Liqueur'],['Flaming Rainbow','250K','Grenadine, orange, pineapple, melon liqueur, blue curacao, rum'],['Caipiroska','250K','Vodka, Fresh Lime, Brown Sugar'],['Lychee Martini','250K','Vodka, Lychee Liqueur, Lychee Syrup'],['Black Russian','250K','Vodka, Coffee Liqueur'],['Caipirinha','250K','Cachaca, Fresh Lime, Brown Sugar'],['Hammer Disney','250K','Vodka, Bubblegum, Grenadine, Fresh Lime'],['Passport Hades','250K','Vodka, Bubblegum, Grenadine, Fresh Lime']
+      ],
+      bottle:[
+        ['Hennessy VSOP','3,300,000','Cognac & Brandy'],['Hennessy XO','7,600,000','Cognac & Brandy'],['Martell Red Barrel VSOP','3,300,000','Cognac & Brandy'],['Martell Cordon Bleu','8,600,000','Cognac & Brandy'],['Martell Noblige','3,300,000','Cognac & Brandy'],['Martell XO','7,650,000','Cognac & Brandy'],['Baileys Irish Cream','1,550,000','Liqueur'],['Baileys Strawberry','1,550,000','Liqueur'],['Cointreau','1,550,000','Liqueur'],['Jager Meister','1,550,000','Liqueur'],['Vibe Black Tea','1,075,000','Liqueur'],['Vibe Lychee','1,075,000','Liqueur'],['Bombay Sapphire','1,700,000','Gin'],['Hendricks Gin','2,525,000','Gin'],['Captain Morgan','1,050,000','Rum'],['Balvenie 12 Double Wood','4,050,000','Whisky'],['Chivas 12 YO','1,750,000','Whisky'],['Chivas 18 YO','4,050,000','Whisky'],['Chivas XV Gold','2,050,000','Whisky'],['Dalmore 15','4,050,000','Whisky'],['Glenfiddich 12YO','2,525,000','Whisky'],['Glenfiddich 18YO','4,950,000','Whisky'],['Glenlivet 12','2,525,000','Whisky'],['Jack Daniels Honey','1,750,000','Whisky'],['Jack Daniels Old No 7','1,700,000','Whisky'],['Jameson Black Barrel','2,050,000','Whisky'],['Jameson Irish Whisky','1,550,000','Whisky'],['Jameson Stout Barrel','2,050,000','Whisky'],['Johnnie Walker Black Label','1,700,000','Whisky'],['Johnnie Walker Blue Label','7,600,000','Whisky'],['Johnnie Walker Red Label','1,550,000','Whisky'],['Macallan 12 Double Cask','5,025,000','Whisky'],['Monkey Shoulder','2,525,000','Whisky'],['Singleton 12 Glen Ord','2,525,000','Whisky'],['Singleton 15 YO Fruity Decadence','3,550,000','Whisky'],['Hibiki Japanese Harmony','7,500,000','Whisky'],['Macallan 12 Sherry Oak','5,250,000','Whisky'],['Carlo Rossi California Red','1,400,000','Wine'],['Cockburn Special Reserve Port','1,350,000','Wine'],['Botega Roso','1,400,000','Wine'],['Botega Spunmante','1,400,000','Wine'],['Sababay Lambrusco','850,000','Wine'],['Sababay Ludisia','850,000','Wine'],['Sababay Mascetti','900,000','Wine'],['Sababay Moscato','850,000','Wine'],['Cenote Bianco','2,050,000','Tequila'],['Clase Azul Reposado','9,300,000','Tequila'],['Don Julio 1942 Anejo','7,600,000','Tequila'],['El Jimador Reposado','1,550,000','Tequila'],['Jose Cuervo Reposado','1,550,000','Tequila'],['Absolut Vodka','1,550,000','Vodka'],['Greygoose','2,100,000','Vodka'],['Jinro Chamisul Original','185,000','Soju'],['Jinro Strawberry','185,000','Soju'],['Churum Apple','175,000','Soju'],['Churum Original','175,000','Soju'],['Churum Strawberry','175,000','Soju'],['Bir Bintang Besar 620ml','75,000','Beer'],['Bir Bintang Pint KP 330ml','50,000','Beer'],['Bir Bintang Anggur Merah 620ml','85,000','Beer'],['Bintang Radler Pint 330ml','50,000','Beer'],['Heineken Quart 620ml','85,000','Beer'],['Heineken Pint 330ml','60,000','Beer'],['Bir Anker Stout 620ml','80,000','Beer'],['Bir Anker Quartz 620ml','70,000','Beer'],['Hades Long Island Iced Tea Pitcher','450,000','Cocktail Pitcher'],['Hades Long Island Blue Pitcher','450,000','Cocktail Pitcher']
+      ]
+    };
+    const roomPackages = {
+      single:[
+        ['Komet','2600K',['1 Captain Morgan','1 Vibe Lychee','1 Vibe Black Tea']],['Star','4100K',['1 Singleton 12 Glen Ord','1 Monkey Shoulder','1 Hendricks Gin']],['Lunar','3600K',['1 Chivas XV Gold','1 Greygoose','1 Jameson Stout Barrel','1 Jameson Black Barrel']],['Uranus','4900K',['1 Hennessy VSOP','1 Martell VSOP']],['Meteor','3250K',['1 Chivas 12YO','1 Johnnie Walker Black Label','1 Jack Daniels Honey']],['Orion','3150K',['1 Jack Daniels Old No 7','1 Jose Cuervo Reposado','1 Jameson Irish Whisky','1 Johnnie Walker Red Label','1 Absolut Vodka','1 El Jimador Reposado']],['Horizon','3100K',['1 Jager Meister','1 Cointreau']],['Jupiter','6150K',['1 Macallan 12 Double Cask','2 Mineral Water']],['Galaxy','4250K',['1 Glenfiddich 12 YO','1 Glenlivet 12 YO']],['Matahari','5200K',['1 Chivas 18 YO','1 Dalmore 15']]
+      ],
+      double:[
+        ['Titan','3750K',['2 Captain Morgan','2 Vibe Lychee','2 Vibe Black Tea']],['Mars','6750K',['2 Singleton 12 Glen Ord','2 Monkey Shoulder','2 Hendricks Gin']],['Bulan','5800K',['2 Chivas XV Gold','2 Greygoose','2 Jameson Stout Barrel','2 Jameson Black Barrel']],['Pluto','8300K',['2 Hennessy VSOP']],['Neptunus','5100K',['2 Chivas 12YO','2 Johnnie Walker Black Label','2 Jack Daniels Honey']],['Venus','4800K',['2 Jack Daniels Old No 7','2 Jose Cuervo Reposado','2 Jameson Irish Whisky','2 Johnnie Walker Red Label','2 Absolut Vodka','2 El Jimador Reposado']],['Merkurius','4600K',['2 Jager Meister','2 Cointreau']],['Saturnus','6300K',['2 Glenfiddich 12 YO','2 Glenlivet 12 YO']],['Nova','8500K',['2 Chivas 18 YO','2 Dalmore 15']]
+      ]
+    };
+    function tr(key){ return copy[state.lang][key] || key; }
+    const idTextMap = {
+      "Chicken Skin": "Kulit Ayam",
+      "Calamari Crispy": "Cumi Crispy",
+      "French Fries": "Kentang Goreng",
+      "Bitterballen": "Bitterballen",
+      "Mix Platter": "Mix Platter",
+      "Nachos": "Nachos",
+      "Sosis Solo": "Sosis Solo",
+      "Sate Lilit Hades": "Sate Lilit Hades",
+      "Chicken Cordon Bleu": "Chicken Cordon Bleu",
+      "Chicken Drumstick": "Chicken Drumstick",
+      "Chicken Salted Egg": "Chicken Salted Egg",
+      "Chicken Wing": "Chicken Wing",
+      "Fish & Chips": "Fish & Chips",
+      "Udang Tempura": "Udang Tempura",
+      "Sirloin Steak": "Sirloin Steak",
+      "Chicken Steak": "Chicken Steak",
+      "Tuna Grill": "Tuna Grill",
+      "Crispy Duck Hades": "Crispy Duck Hades",
+      "Dragon Friedrice": "Dragon Fried Rice",
+      "Soup Buntut": "Sup Buntut",
+      "Chef Salad": "Chef Salad",
+      "Spaghetti Bolognese": "Spaghetti Bolognese",
+      "Spaghetti Carbonara": "Spaghetti Carbonara",
+      "Spaghetti Aglio Olio": "Spaghetti Aglio Olio",
+      "Spaghetti Cumi Hitam": "Spaghetti Cumi Hitam",
+      "Kwetiau Goreng Seafood": "Kwetiau Goreng Seafood",
+      "Kwetiaw Kuah Ayam": "Kwetiau Kuah Ayam",
+      "Kwetiaw Kuah Seafood": "Kwetiau Kuah Seafood",
+      "Mie Goreng Jawa": "Mie Goreng Jawa",
+      "Capcay Seafood": "Capcay Seafood",
+      "Rahang Tuna Goreng (Large)": "Rahang Tuna Goreng (Large)",
+      "Dada Tuna Goreng": "Dada Tuna Goreng",
+      "Woku Ayam": "Woku Ayam",
+      "Cumi Woku": "Cumi Woku",
+      "Bubur Manado": "Bubur Manado",
+      "Bunga Pepaya Tumis": "Bunga Pepaya Tumis",
+      "Kangkung Bunga Pepaya": "Kangkung Bunga Pepaya",
+      "Kangkung Tumis": "Kangkung Tumis",
+      "Hot Tea": "Teh Panas",
+      "Iced Tea": "Es Teh",
+      "Iced Lychee Tea": "Es Teh Leci",
+      "Iced Lemon Tea": "Es Teh Lemon",
+      "Iced Peach Tea": "Es Teh Peach",
+      "Iced Strawberry Tea": "Es Teh Stroberi",
+      "Iced Macadamia Tea": "Es Teh Macadamia",
+      "Hot Matcha": "Matcha Panas",
+      "Iced Matcha": "Es Matcha",
+      "Mineral Water": "Air Mineral",
+      "Watermelon Juice": "Jus Semangka",
+      "Melon Juice": "Jus Melon",
+      "Dragon Fruit Juice": "Jus Buah Naga",
+      "Orange Juice": "Jus Jeruk",
+      "Lime Juice": "Jus Jeruk Nipis",
+      "Avocado Juice": "Jus Alpukat",
+      "Mango Juice": "Jus Mangga",
+      "Hades Latte Cheesecake": "Hades Latte Cheesecake",
+      "Golden corn fritters with aromatic spices.": "Perkedel jagung renyah dengan rempah aromatik.",
+      "Crispy seasoned chicken skin.": "Kulit ayam berbumbu yang digoreng renyah.",
+      "Fried strip calamari served with tartare sauce.": "Potongan cumi goreng renyah disajikan dengan saus tartar.",
+      "Fried bean curd tossed with salt and chili.": "Tahu goreng yang ditumis dengan cabai dan garam.",
+      "Sundanese tapioca snack served with sweet-spicy rujak sauce.": "Camilan tapioka khas Sunda disajikan dengan saus rujak manis pedas.",
+      "Lightly battered tempeh, soft inside and crisp outside.": "Tempe berbalut adonan tipis, lembut di dalam dan renyah di luar.",
+      "Sweet banana slices fried golden.": "Irisan pisang manis yang digoreng keemasan.",
+      "Crispy golden fries.": "Kentang goreng renyah keemasan.",
+      "Crispy cassava with signature spicy sambal.": "Singkong goreng renyah dengan sambal pedas khas Hades.",
+      "Golden-fried bitterballen with creamy beef ragout.": "Bitterballen goreng berisi ragout sapi creamy.",
+      "Curated crispy comfort snacks for sharing.": "Pilihan camilan renyah untuk dinikmati bersama.",
+      "Corn tortilla with chili con carne, guacamole, salsa roja, and sour cream.": "Tortilla jagung dengan chili con carne, guacamole, salsa roja, dan sour cream.",
+      "Solo-style chicken crepe, lightly fried.": "Krepe ayam khas Solo yang digoreng ringan.",
+      "Balinese-style minced chicken wrapped on lemongrass.": "Ayam cincang berbumbu Bali yang dililit pada batang serai.",
+      "Breaded chicken with beef and melted cheese.": "Ayam berbalut tepung roti dengan isian beef dan keju leleh.",
+      "Marinated drumsticks fried golden.": "Paha ayam berbumbu yang digoreng keemasan.",
+      "Crispy chicken tossed in salted egg sauce.": "Ayam renyah dengan saus salted egg yang creamy.",
+      "Fried chicken wings tossed with BBQ sauce.": "Sayap ayam goreng dengan saus BBQ.",
+      "Dory fish with fries, salad, and tartar sauce.": "Ikan dori dengan kentang goreng, salad, dan saus tartar.",
+      "Crispy dory with salt and pepper seasoning.": "Dori renyah dengan bumbu lada garam.",
+      "Crispy fried shrimp tempura.": "Udang tempura goreng renyah.",
+      "Grilled sirloin served with fries, vegetables, and sauce.": "Sirloin panggang disajikan dengan kentang, sayuran, dan saus.",
+      "Grilled chicken steak with fries and vegetables.": "Steak ayam panggang dengan kentang dan sayuran.",
+      "Grilled tuna steak with smoky aroma.": "Steak tuna panggang dengan aroma smoky.",
+      "Traditional crispy duck with sambal.": "Bebek goreng renyah disajikan dengan sambal.",
+      "Chicken with coriander, garlic, and spices.": "Ayam goreng dengan bumbu ketumbar, bawang putih, dan rempah.",
+      "Grilled beef ribs with savory glaze.": "Iga sapi bakar dengan glaze gurih.",
+      "Hades-style fried rice.": "Nasi goreng khas Hades dengan karakter rasa kuat.",
+      "Oxtail fried rice.": "Nasi goreng dengan olahan buntut sapi.",
+      "Signature Indonesian-style Hades fried rice.": "Nasi goreng signature Hades bergaya Indonesia.",
+      "Steamed white rice.": "Nasi putih hangat.",
+      "Beef ribs soup with aromatic clear broth.": "Sup iga sapi dengan kuah bening aromatik.",
+      "Oxtail soup with vegetables and spices.": "Sup buntut dengan sayuran dan rempah.",
+      "Fresh romaine, grilled chicken, parmesan, poached egg, and house dressing.": "Romaine segar, ayam panggang, parmesan, poached egg, dan house dressing.",
+      "Classic spaghetti with meaty tomato sauce.": "Spageti klasik dengan saus tomat daging.",
+      "Creamy spaghetti with bacon, cheese, and black pepper.": "Spageti creamy dengan bacon, keju, dan lada hitam.",
+      "Olive oil, garlic, and chili flakes.": "Pasta dengan minyak zaitun, bawang putih, dan cabai kering.",
+      "Black squid ink spaghetti with tender squid.": "Spageti tinta cumi dengan potongan cumi lembut.",
+      "Stir-fried flat rice noodles with seafood.": "Kwetiau goreng dengan seafood.",
+      "Flat rice noodles in chicken broth.": "Kwetiau berkuah kaldu ayam.",
+      "Flat rice noodles in seafood broth.": "Kwetiau berkuah seafood.",
+      "Stir-fried flat rice noodles.": "Kwetiau goreng klasik.",
+      "Traditional Javanese-style fried noodles.": "Mie goreng bergaya Jawa.",
+      "Fresh vegetables and seafood stir-fried with garlic sauce.": "Sayuran segar dan seafood tumis saus bawang putih.",
+      "Fried tuna jaw, large portion.": "Rahang tuna goreng porsi besar.",
+      "Fried tuna brisket with sambal dabu-dabu.": "Dada tuna goreng dengan sambal dabu-dabu.",
+      "Tuna in Manado woku spice blend.": "Tuna dengan racikan bumbu woku khas Manado.",
+      "Chicken simmered in golden woku broth.": "Ayam dimasak dengan kuah woku kuning.",
+      "Squid in signature yellow woku spice paste.": "Cumi dengan bumbu woku kuning khas Hades.",
+      "Manado rice porridge with vegetables.": "Bubur Manado dengan sayuran.",
+      "Sautéed papaya flower with aromatic spices.": "Bunga pepaya tumis dengan rempah aromatik.",
+      "Water spinach with papaya blossom.": "Kangkung dengan bunga pepaya.",
+      "Sautéed water spinach Manado-style.": "Kangkung tumis bergaya Manado.",
+      "Birthday Package": "Paket Ulang Tahun",
+      "Arisan Package": "Paket Arisan",
+      "Hades Family Package": "Paket Keluarga Hades",
+      "Space Family Package": "Paket Keluarga Space",
+      "Minimal 10 pax": "Minimal 10 pax",
+      "Minimal 5 pax": "Minimal 5 pax",
+      "Package Benefit": "Benefit Paket",
+      "Package Benefits": "Benefit Paket",
+      "Coffee Break": "Coffee Break",
+      "Package": "Paket",
+      "Benefit": "Benefit",
+      "Pilihan Menu": "Pilihan Menu",
+      "Dinner or Lunch": "Makan siang atau makan malam",
+      "Drinks": "Minuman",
+      "Afternoon Tea & Cake": "Afternoon tea & cake",
+      "Small Decoration (Birthday Only)": "Dekorasi kecil khusus ulang tahun",
+      "Free Karaoke 2 Hours VIP Room": "Gratis karaoke 2 jam VIP room",
+      "Extra Discount 20% Karaoke Extra Time": "Diskon 20% extra time karaoke",
+      "Discount 10% F&B Transaction": "Diskon 10% transaksi F&B",
+      "Best Quality Karaoke Equipment": "Peralatan karaoke kualitas terbaik",
+      "LED TV 54 Inch": "LED TV 54 inci",
+      "WiFi Access": "Akses WiFi",
+      "Room Service": "Room service",
+      "Ala Carte Menu": "Menu ala carte",
+      "Makanan Western": "Menu Barat",
+      "Makanan Chinese": "Menu Chinese",
+      "Tradisional Palu": "Menu Tradisional Palu",
+      "Sliced Fruits": "Buah Potong",
+      "Steam Rice": "Nasi Putih",
+      "Minestrone Sup": "Sup Minestrone",
+      "Soup Bihun Telur Puyuh": "Sup Bihun Telur Puyuh",
+      "Soup Binte Jagung Manis": "Sup Binte Jagung Manis",
+      "Coffee & Tea": "Kopi & Teh",
+      "Chicken Sausage": "Chicken Sausage",
+      "Vegetable Tofu": "Vegetable Tofu",
+      "Facilities": "Fasilitas",
+      "Individual Room AC": "AC setiap room",
+      "Excellent Soundproofing": "Peredam suara terbaik",
+      "Soft Sofa": "Sofa nyaman",
+      "54-Inch Smart TV": "Smart TV 54 inci",
+      "Sound Quality from Italy": "Kualitas suara dari Italia",
+      "Private Toilet": "Toilet privat",
+      "VIP & VVIP Facilities": "Fasilitas VIP & VVIP",
+      "Happy Hour": "Jam Promo",
+      "Bottle Menu": "Menu Botol",
+      "Single Package": "Paket Single",
+      "Double Package": "Paket Double",
+      "Start 20.00–24.00 · Everyday": "Mulai 20.00–24.00 · Setiap Hari",
+      "2 Bottles": "2 Botol",
+      "3 Bottles": "3 Botol",
+      "3 Hour Free Room": "Gratis Room 3 Jam",
+      "Salt & Chili Tofu / Cireng / Corn Fritters / Chicken Skin / Peanuts / Fruit Platter": "Tahu Cabe Garam / Cireng / Perkedel Jagung / Kulit Ayam / Kacang / Fruit Platter",
+      "T & C Applied · Price not include tax & service.": "Syarat & Ketentuan Berlaku · Harga belum termasuk pajak & layanan.",
+      "Location": "Lokasi",
+      "Operational Hours": "Jam Operasional",
+      "WhatsApp Direct": "WhatsApp Langsung",
+      "Karaoke TV Room": "Room Karaoke",
+      "WE ARE #1 STOP": "KAMI #1 ENTERTAINMENT",
+      "Now Open": "Sudah Buka",
+      "Medium Room": "Room Medium",
+      "VIP Room": "Room VIP",
+      "VVIP Room": "Room VVIP",
+      "Capacity": "Kapasitas",
+      "Price": "Harga"
+};
+    function tText(value){
+      if(value === undefined || value === null) return '';
+      if(state.lang === 'id') return idTextMap[String(value)] || String(value);
+      return String(value);
+    }
+    function tierLabel(label){ return state.lang === 'id' ? (idTextMap[label] || label) : label; }
+
+    function wa(phone, text){ return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`; }
+    // ── LAZY RENDER SYSTEM ──
+    const rendered = new Set();
+    const alwaysRefresh = new Set(['restaurant','alcohol']);
+    const renderers = {
+      home:renderHome, restaurant:renderRestaurant, karaoke:renderKaraoke,
+      packages:renderPackages, club:()=>renderComing('club'), bar:()=>renderComing('bar'),
+      hotel:()=>renderComing('hotel'), alcohol:renderAlcohol, booking:renderBooking
+    };
+    function ensureRendered(screen){
+      if(!renderers[screen]) return;
+      if(!rendered.has(screen) || alwaysRefresh.has(screen)){
+        renderers[screen]();
+        rendered.add(screen);
+      }
+    }
+    function setScreen(screen){
+      state.screen=screen;
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      ensureRendered(screen);
+      const el=document.getElementById(`screen-${screen}`);
+      el.style.animation='none'; el.offsetHeight; el.style.animation='';
+      el.classList.add('active');
+      renderDock();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function setLang(lang){
+      state.lang=lang;
+      document.documentElement.lang=lang;
+      document.getElementById('langId').classList.toggle('active',lang==='id');
+      document.getElementById('langEn').classList.toggle('active',lang==='en');
+      rendered.clear();
+      document.getElementById('topBook').textContent=tr('reserve');
+      const brandTag=document.getElementById('brandTag');
+      if(brandTag) brandTag.textContent=tr('brandTag');
+      document.getElementById('globalFooter').textContent=tr('footer');
+      ensureRendered(state.screen);
+      document.getElementById(`screen-${state.screen}`).classList.add('active');
+      renderDock();
+    }
+    function goldIcon(symbol='S'){
+      return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g${symbol}" x1="0" x2="1"><stop offset="0" stop-color="#f6db83"/><stop offset=".5" stop-color="#d7a935"/><stop offset="1" stop-color="#8f6418"/></linearGradient></defs><circle cx="50" cy="50" r="45" fill="rgba(0,0,0,.24)" stroke="url(#g${symbol})" stroke-width="3"/><circle cx="50" cy="50" r="33" fill="none" stroke="rgba(246,219,131,.26)"/><text x="50" y="58" text-anchor="middle" fill="url(#g${symbol})" font-size="32" font-weight="900" font-family="Georgia,serif">${symbol}</text></svg>`;
+    }
+    function godSymbol(name){
+      const map={Zeus:'ϟ',Poseidon:'Ψ',Athena:'Λ',Apollo:'☼',Aphrodite:'♀',Nike:'Ν',Hermes:'☤',Eros:'♡',Hestia:'⌂',Thalia:'✦',Nyx:'☾',Artemis:'☽',Selene:'○',Helios:'☀',Hera:'♕'};
+      return map[name] || name.charAt(0);
+    }
+    function greekDeityArt(){
+      const logoSources = [
+        // Link Google Drive preview tidak bisa dipakai langsung untuk <img>.
+        // Jadi file ID dari link user diubah menjadi direct thumbnail image.
+        'https://drive.google.com/thumbnail?id=1_ccUH9UBRMXMyUngSlCcOvYtdRk2YBff&sz=w1200',
+        'https://lh3.googleusercontent.com/d/1_ccUH9UBRMXMyUngSlCcOvYtdRk2YBff=w1200',
+        'https://drive.google.com/uc?export=view&id=1_ccUH9UBRMXMyUngSlCcOvYtdRk2YBff',
+        './assets/hades-logo.png'
+      ];
+
+      return `
+        <div class="logo-orb logo-orb--real">
+          <img
+            src="${logoSources[0]}"
+            data-logo-index="0"
+            data-logo-sources='${JSON.stringify(logoSources)}'
+            alt="Hades Spacebar Logo"
+            loading="eager"
+            referrerpolicy="no-referrer"
+            onerror="swapLogoSource(this)"
+          >
+        </div>
+      `;
+    }
+
+    function swapLogoSource(img){
+      const sources = JSON.parse(img.getAttribute('data-logo-sources') || '[]');
+      const current = Number(img.getAttribute('data-logo-index') || 0);
+      const next = current + 1;
+
+      if(next < sources.length){
+        img.setAttribute('data-logo-index', next);
+        img.src = sources[next];
+        return;
+      }
+
+      img.outerHTML = `
+        <div class="logo-fallback-note">
+          <strong>LOGO BELUM TERBACA</strong>
+          <span>Pastikan file Google Drive public. Alternatif paling aman: simpan logo sebagai assets/hades-logo.png.</span>
+        </div>
+      `;
+    }
+    function pageHero(title, lead, keyword=''){
+      const parts=title.split(' '); const first=parts.shift();
+      return `<div class="page-head"><div class="feature-hero"><div class="eyebrow">HADES SPACEBAR</div><div class="feature-title">${first} <span>${parts.join(' ')}</span></div><p class="feature-copy">${lead}</p></div><div class="mini-info"><div class="info-card"><div class="info-label">${tr('contact')}</div><div class="info-value">${CONFIG.address}<br>${CONFIG.instagram} · ${CONFIG.tiktok}</div></div><div class="info-card"><div class="info-label">${tr('open')}</div><div class="info-value">${CONFIG.hours}</div></div><div class="info-card"><div class="info-label">WhatsApp</div><div class="info-value">CS: 0822-59-3333-98<br>Dewi: 0821-1566-1129<br>Tiara: 0851-5905-4744<br>Vio: 0821-1770-6665</div></div></div></div>`;
+    }
+    function renderHome(){
+      const s=document.getElementById('screen-home');
+      s.innerHTML=`<div class="hero-grid"><div class="hero-card"><div class="eyebrow">${tr('heroEye')}</div><h1>${tr('heroTitle1')}<span>${tr('heroTitle2')}</span></h1><p class="lead">${tr('heroLead')}</p><div class="hero-buttons"><button class="gold-btn" data-screen="karaoke">${tr('explore')}</button><button class="outline-btn" data-screen="booking">${tr('bookNow')}</button></div><div class="hero-stat-row"><div class="stat-box"><div class="stat-num">15</div><div class="stat-label">${tr('statRooms')}</div></div><div class="stat-box"><div class="stat-num">7</div><div class="stat-label">${tr('statUnits')}</div></div><div class="stat-box"><div class="stat-num">12–04</div><div class="stat-label">${tr('statOpen')}</div></div></div></div><div class="glass-card deity-panel"><div class="columns-bg"></div><div class="deity-visual">${greekDeityArt()}</div><div class="deity-caption"><div><div class="caption-title">${tr('profile')}</div><div class="caption-sub">${tr('profileCopy')}</div></div><div class="caption-badge">${tr('captionBadge')}</div></div></div></div><div style="margin-top:26px"><div class="eyebrow">${tr('quickTitle')}</div><p class="lead" style="margin-top:0">${tr('quickDesc')}</p><div class="quick-grid">${quickItems.map(([id,icon])=>`<button class="quick-card" data-screen="${id}"><span class="quick-arrow">→</span><div class="quick-icon">${icon}</div><div class="quick-title">${tr(id)}</div><div class="quick-desc">${id==='alcohol'?tr('alcoholLead'):id==='karaoke'?tr('karaokeLead'):id==='restaurant'?tr('restaurantLead'):id==='packages'?tr('packageLead'):id==='booking'?tr('bookingLead'):tr(id+'Lead')}</div></button>`).join('')}</div></div>`;
+    }
+    function renderDock(){
+      const dock=document.getElementById('dock');
+      dock.innerHTML=navItems.map(([id,icon])=>`<button class="dock-btn ${state.screen===id?'active':''}" data-screen="${id}"><span>${icon}</span><span>${tr(id)}</span></button>`).join('');
+    }
+    function itemCard(item, withImage=true){
+      const desc=item[2]||'';
+      return `<div class="data-card">${withImage?`<div class="image-slot">${tr('photoSlot')}</div>`:''}<div class="item-top"><div class="item-name">${tText(item[0])}</div><div class="item-price">${item[1]}</div></div>${desc?`<div class="item-desc">${tText(desc)}</div>`:''}</div>`;
+    }
+    function renderRestaurant(){
+      const q=state.search.toLowerCase(); const data=(menuData[state.restaurantTab]||[]).filter(i=>(i[0]+' '+(i[2]||'')+' '+tText(i[0])+' '+tText(i[2]||'')).toLowerCase().includes(q));
+      document.getElementById('screen-restaurant').innerHTML=`${pageHero(tr('restaurantTitle'),tr('restaurantLead'))}<div class="tabs">${restaurantTabs.map(t=>`<button class="tab-btn ${state.restaurantTab===t.id?'active':''}" data-rest-tab="${t.id}">${state.lang==='id'?t.idLabel:t.enLabel}</button>`).join('')}</div><div class="search-row"><input class="search-input" id="menuSearch" value="${state.search}" placeholder="${tr('search')}"></div><div class="cards-grid">${data.map(i=>itemCard(i,true)).join('')}</div><div class="price-note">${tr('allPriceNote')}</div>`;
+    }
+    function renderKaraoke(){
+      document.getElementById('screen-karaoke').innerHTML=`${pageHero(tr('karaokeTitle'),tr('karaokeLead'))}${rooms.map(tier=>`<div class="room-tier"><div class="tier-head"><div class="tier-title">${tierLabel(tier.label)}</div><div class="tier-meta">${tr('capacity')}: ${state.lang==='id'?tier.capacity:tier.capacityEn}<br>${tr('price')}: <b style="color:var(--gold-2)">${tier.price} ${tr('perHour')}</b></div></div><div class="room-grid">${tier.names.map(name=>`<div class="room-card"><div class="god-medal">${goldIcon(godSymbol(name))}</div><div class="room-title">${name}</div><div class="room-sub">${tierLabel(tier.label)}<br>${tr('capacity')}: ${state.lang==='id'?tier.capacity:tier.capacityEn}</div><div class="room-actions"><button class="small-btn" data-gallery="${name}|${tierLabel(tier.label)}|${tier.price}|${state.lang==='id'?tier.capacity:tier.capacityEn}">${tr('viewGallery')}</button><a class="small-btn" href="${wa(CONFIG.phones.cs,`Halo Hades, saya mau booking room ${name} (${tier.label})`)}" target="_blank">WA</a></div></div>`).join('')}</div></div>`).join('')}<div class="glass-card" style="padding:22px;margin-top:24px"><div class="info-label">${tr('facilities')}</div><ul class="package-list" style="grid-template-columns:repeat(2,minmax(0,1fr));display:grid">${['Individual Room AC','Excellent Soundproofing','Soft Sofa','54-Inch Smart TV','Sound Quality from Italy','Private Toilet','WiFi Access','Room Service','Ala Carte Menu','VIP & VVIP Facilities'].map(x=>`<li>${tText(x)}</li>`).join('')}</ul></div>`;
+    }
+    function renderPackages(){
+      document.getElementById('screen-packages').innerHTML=`${pageHero(tr('packageTitle'),tr('packageLead'))}<div class="package-grid">${familyPackages.map(p=>`<div class="data-card package-card"><div class="item-name" style="font-size:22px">${tText(p.name)}</div><div class="package-price">${p.price}</div><div class="badge">${tText(p.min)}</div><div class="item-desc" style="margin-top:14px">${state.lang==='id'?p.descId:p.descEn}</div><a class="gold-btn" style="margin-top:18px;width:100%" href="${wa(CONFIG.phones.cs,`Halo Hades, saya mau tanya ${tText(p.name)}`)}" target="_blank">${tr('bookWA')}</a></div>`).join('')}</div><div class="two-col" style="margin-top:18px"><div class="glass-card" style="padding:22px"><div class="tier-title" style="font-size:26px">${tText('Package Benefit')}</div><ul class="package-list">${packageBenefits.map(x=>`<li>${tText(x)}</li>`).join('')}</ul></div><div class="glass-card" style="padding:22px"><div class="tier-title" style="font-size:26px">${tText('Coffee Break')}</div>${Object.entries(coffeeBreak).map(([k,v])=>`<div class="data-card" style="margin-top:10px"><div class="item-top"><div class="item-name">${k}</div></div><div class="item-desc">${v.map(x=>tText(x)).join(' · ')}</div></div>`).join('')}</div></div><div class="glass-card" style="padding:22px;margin-top:18px"><div class="tier-title" style="font-size:26px">${state.lang==='id'?'Pilihan Menu':'Menu Choices'}</div><div class="cards-grid" style="margin-top:14px">${Object.entries(packageMenu).map(([k,v])=>`<div class="data-card"><div class="item-name">${tText(k)}</div><ul class="package-list">${v.map(x=>`<li>${tText(x)}</li>`).join('')}</ul></div>`).join('')}</div></div>`;
+    }
+    function renderComing(screen){
+      const title=tr(screen+'Title'), lead=tr(screen+'Lead');
+      document.getElementById(`screen-${screen}`).innerHTML=`${pageHero(title,lead)}<div class="glass-card coming-panel"><div><div class="big">${screen==='club'?tr('nowOpen'):tr('coming')}</div><p>${lead}</p><div style="margin-top:24px"><a class="gold-btn" href="${wa(CONFIG.phones.cs,`Halo Hades, saya mau tanya info ${tr(screen)}`)}" target="_blank">${tr('bookWA')}</a></div></div></div>`;
+    }
+    function renderAlcohol(){
+      const s=document.getElementById('screen-alcohol');
+      if(!state.alcoholAllowed){
+        s.innerHTML=`${pageHero(tr('alcoholTitle'),tr('alcoholLead'))}<div class="age-gate"><div class="tier-title" style="font-size:28px"><span>${tr('ageTitle')}</span></div><p>${tr('ageText')}</p><button class="gold-btn" id="enterAlcohol">${tr('enterAlcohol')}</button></div>`; return;
+      }
+      let body='';
+      if(state.alcoholTab==='promo') body=`<div class="promo-grid">${happyHour.map(p=>`<div class="data-card promo-card"><div class="badge">${tText('Start 20.00–24.00 · Everyday')}</div><div class="promo-name">${p.name}</div><div class="promo-main">${p.headline}</div><div class="promo-row"><span>${tText('2 Bottles')}</span><span>${p.two}</span></div><div class="promo-row"><span>${tText('3 Bottles')}</span><span>${p.three}</span></div><a class="outline-btn" style="width:100%;margin-top:14px" href="${wa(CONFIG.phones.cs,`Halo Hades, saya mau tanya promo Happy Hour ${p.name}`)}" target="_blank">${tr('bookWA')}</a></div>`).join('')}</div>`;
+      if(state.alcoholTab==='cocktail') body=`<div class="cards-grid">${alcohol.cocktail.map(i=>itemCard(i,false)).join('')}</div>`;
+      if(state.alcoholTab==='bottle') body=`<div class="cards-grid">${alcohol.bottle.map(i=>`<div class="data-card"><span class="badge">${i[2]}</span><div class="item-top" style="margin-top:12px"><div class="item-name">${i[0]}</div><div class="item-price">${i[1]}</div></div></div>`).join('')}</div>`;
+      if(state.alcoholTab==='room-single'||state.alcoholTab==='room-double'){
+        const type=state.alcoholTab==='room-single'?'single':'double'; const mixer=type==='single'?'2 Mixer':'4 Mixer';
+        body=`<div class="cards-grid">${roomPackages[type].map(p=>`<div class="data-card"><span class="badge">${tText(type==='single'?'Single Package':'Double Package')}</span><div class="item-top" style="margin-top:12px"><div class="item-name" style="font-size:22px">${p[0]}</div><div class="item-price">${p[1]}</div></div><ul class="package-list">${p[2].map(x=>`<li>${x}</li>`).join('')}<li>${mixer}</li><li>${tText('Salt & Chili Tofu / Cireng / Corn Fritters / Chicken Skin / Peanuts / Fruit Platter')}</li><li>2 Talent</li><li>${tText('3 Hour Free Room')}</li></ul><a class="outline-btn" style="width:100%;margin-top:15px" href="${wa(CONFIG.phones.cs,`Halo Hades, saya mau tanya Room Package ${p[0]}`)}" target="_blank">${tr('bookWA')}</a></div>`).join('')}</div>`;
+      }
+      s.innerHTML=`${pageHero(tr('alcoholTitle'),tr('alcoholLead'))}<div class="tabs">${alcoholTabs.map(([id,label])=>`<button class="tab-btn ${state.alcoholTab===id?'active':''}" data-alcohol-tab="${id}">${tText(label)}</button>`).join('')}</div>${body}<div class="price-note">${tr('terms')}</div>`;
+    }
+    function renderBooking(){
+      const msg = state.lang==='id' ? {restaurant:'Halo Hades, saya mau reservasi Restoran', karaoke:'Halo Hades, saya mau booking Karaoke TV', event:'Halo Hades, saya mau tanya Paket Acara/Perusahaan', alcohol:'Halo Hades, saya mau tanya menu/paket khusus'} : {restaurant:'Hello Hades, I would like to reserve the Restaurant', karaoke:'Hello Hades, I would like to book Karaoke TV', event:'Hello Hades, I would like to ask about Corporate/Event Packages', alcohol:'Hello Hades, I would like to ask about the private menu/package'};
+      document.getElementById('screen-booking').innerHTML=`${pageHero(tr('bookingTitle'),tr('bookingLead'))}<div class="two-col"><div class="glass-card" style="padding:24px"><div class="info-label">${tr('location')}</div><div class="item-name">${CONFIG.address}</div><div class="item-desc" style="margin-top:12px">Email: ${CONFIG.email}<br>Instagram: ${CONFIG.instagram}<br>TikTok: ${CONFIG.tiktok}<br>${tr('operationalHours')}: ${CONFIG.hours}</div></div><div class="glass-card" style="padding:24px"><div class="info-label">${tr('whatsappDirect')}</div><div style="display:grid;gap:12px;margin-top:12px"><a class="gold-btn" href="${wa(CONFIG.phones.cs,msg.karaoke)}" target="_blank">CS · 0822-59-3333-98</a><a class="outline-btn" href="${wa(CONFIG.phones.dewi,msg.restaurant)}" target="_blank">Dewi · 0821-1566-1129</a><a class="outline-btn" href="${wa(CONFIG.phones.tiara,msg.event)}" target="_blank">Tiara · 0851-5905-4744</a><a class="outline-btn" href="${wa(CONFIG.phones.vio,msg.alcohol)}" target="_blank">Vio · 0821-1770-6665</a></div></div></div>`;
+    }
+    function showGallery(payload){
+      const [name,type,price,capacity]=payload.split('|');
+      document.getElementById('modalBody').innerHTML=`<div class="eyebrow">${tr('karaokeRoom')}</div><div class="tier-title">${name} <span>${type}</span></div><div class="item-desc" style="font-size:14px;margin-top:10px">${tr('capacity')}: ${capacity} · ${tr('price')}: ${price} ${tr('perHour')}</div><div class="gallery-placeholders"><div>${tr('photoSlot')}</div><div>${tr('photoSlot')}</div><div>${tr('photoSlot')}</div><div>${tr('photoSlot')}</div><div>${tr('photoSlot')}</div><div>${tr('photoSlot')}</div></div><a class="gold-btn" style="width:100%" href="${wa(CONFIG.phones.cs,`Halo Hades, saya mau booking room ${name} (${type})`)}" target="_blank">${tr('bookWA')}</a>`;
+      document.getElementById('modal').classList.add('open');
+    }
+    function boot(){
+      document.getElementById('topBook').textContent=tr('reserve');
+      const brandTag=document.getElementById('brandTag'); if(brandTag) brandTag.textContent=tr('brandTag');
+      document.getElementById('globalFooter').textContent=tr('footer');
+      ensureRendered('home');
+      document.getElementById('screen-home').classList.add('active');
+      renderDock();
+    }
+    document.addEventListener('click',e=>{
+      const screenBtn=e.target.closest('[data-screen]'); if(screenBtn){setScreen(screenBtn.dataset.screen)}
+      const rest=e.target.closest('[data-rest-tab]'); if(rest){state.restaurantTab=rest.dataset.restTab;state.search='';renderRestaurant()}
+      const alc=e.target.closest('[data-alcohol-tab]'); if(alc){state.alcoholTab=alc.dataset.alcoholTab;renderAlcohol()}
+      const gallery=e.target.closest('[data-gallery]'); if(gallery){showGallery(gallery.dataset.gallery)}
+      if(e.target.id==='enterAlcohol'){state.alcoholAllowed=true;rendered.delete('alcohol');renderAlcohol()}
+    });
+    document.addEventListener('input',e=>{ if(e.target.id==='menuSearch'){state.search=e.target.value;renderRestaurant()} });
+    document.getElementById('langId').addEventListener('click',()=>setLang('id'));
+    document.getElementById('langEn').addEventListener('click',()=>setLang('en'));
+    document.getElementById('modalClose').addEventListener('click',()=>document.getElementById('modal').classList.remove('open'));
+    document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')document.getElementById('modal').classList.remove('open')});
+    boot();
+  </script>
+</body>
+</html>
